@@ -221,6 +221,11 @@ exports.createOrder = asyncHandler(async (req, res, next) => {
       );
     }
 
+    // Register the online order in Daily Sales immediately at checkout.
+    // This shares the order transaction, so the order and its sale either both
+    // commit or both roll back. The UNIQUE sales.order_id key prevents duplicates.
+    await Sale.syncFromOrder(conn, { orderId, status: 'pending', adminId: null });
+
     // Stock history — same transaction as the deduction above
     for (const s of stockLog) {
       await Stock.logMovement(conn, {

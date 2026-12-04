@@ -2,6 +2,7 @@ const Order    = require('../models/Order');
 const Product  = require('../models/Product');
 const Customer = require('../models/Customer');
 const Stock    = require('../models/Stock');
+const Sale     = require('../models/Sale');
 const asyncHandler = require('../middleware/async');
 
 // ── @route  GET /api/v1/dashboard/stats ───────────────────────────
@@ -20,7 +21,7 @@ exports.getDashboardStats = asyncHandler(async (req, res) => {
     totalOrders,
     totalProducts,
     totalCustomers,
-    revenue,
+    salesTotals,
     monthOrders,
     lastMonthOrders,
     recentOrders,
@@ -30,7 +31,7 @@ exports.getDashboardStats = asyncHandler(async (req, res) => {
     Order.count(),
     Product.countAvailable(),
     Customer.countActive(),
-    Order.totalRevenue(),
+    Sale.revenueTotals(),   // completed sales — same rule as the Daily Sales page (was: orders table, which counted pending)
     Order.countInRange(startOfMonth, startOfNextMonth),
     Order.countInRange(startOfLastMonth, startOfMonth),
     Order.findRecent(5),
@@ -51,7 +52,8 @@ exports.getDashboardStats = asyncHandler(async (req, res) => {
         totalOrders,
         totalProducts,
         totalCustomers,
-        revenue,
+        revenue: salesTotals.revenue,
+        salesCount: salesTotals.transactions,
       },
       growth: {
         ordersThisMonth:    monthOrders,

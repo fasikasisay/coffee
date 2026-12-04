@@ -40,6 +40,12 @@ const pool = mysql.createPool({
   connectTimeout:     10_000,
 });
 
+// The app stores and reads every timestamp as UTC (see `timezone` above and utils/dateRange.js).
+// NOW() / DEFAULT CURRENT_TIMESTAMP, however, use the DB *server's* clock zone — on a server set to local
+// time (e.g. UTC+3) sales were stamped 3h ahead and fell into the wrong day on the Daily Sales page.
+// Pin each pooled connection to UTC so database-generated times follow the same rule. No effect on a UTC server.
+pool.on('connection', (conn) => { conn.query("SET time_zone = '+00:00'"); });
+
 // Verify connectivity at startup 
 const connectDB = async () => {
   try {

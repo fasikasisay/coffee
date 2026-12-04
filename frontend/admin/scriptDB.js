@@ -90,6 +90,10 @@
     document.getElementById('pageTitle').textContent = titles[page] || page;
     closeSidebar();
 
+    // The dashboard shows live sales/revenue — re-fetch every time it is shown again
+    // (silent: keeps the numbers on screen if the request fails)
+    if (page === 'dashboard' && _dashboardLoaded) loadDashboard({ silent: true });
+
     // Lazy-load each page on first visit
     if (page === 'products'  && !_pageLoaded.products)  { loadProducts();  _pageLoaded.products  = true; }
     if (page === 'orders'    && !_pageLoaded.orders)    { loadOrders();    _pageLoaded.orders    = true; }
@@ -203,7 +207,15 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
   }
 
   /*  DASHBOARD DATA */
-  async function loadDashboard() {
+  let _dashboardLoaded = false;
+  let _dashboardReq = 0;
+
+  /**
+   * silent = a refresh (after an order change / returning to the tab): no demo-data fallback,
+   * no error toast — the numbers already on screen are kept if the request fails.
+   */
+  async function loadDashboard({ silent = false } = {}) {
+    const req = ++_dashboardReq;
     try {
       // Cookie auth — no Authorization header needed
       const res = await fetch(`${API_BASE}/dashboard/stats`, {
@@ -211,13 +223,19 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      if (req !== _dashboardReq) return;          // a newer request replaced this one
+      _dashboardLoaded = true;
       renderDashboard(data.data);
     } catch (err) {
+      if (silent || _dashboardLoaded) return;
       // Show demo data when no backend is running
       renderDashboard(getDemoData());
       showToast('Demo mode — connect your backend to see live data', 'info');
     }
   }
+
+  // Called after anything that changes orders/sales so the dashboard never needs a page reload
+  window.refreshDashboard = () => loadDashboard({ silent: true });
 
   function getDemoData() {
     return {
@@ -258,7 +276,10 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
     document.getElementById('stat-customers-change').textContent = '↑ Active importers';
 
     document.getElementById('stat-revenue-change').className = 'stat-change up';
-    document.getElementById('stat-revenue-change').textContent = '↑ Cumulative revenue';
+    const salesCount = Number(overview.salesCount);
+    document.getElementById('stat-revenue-change').textContent = Number.isFinite(salesCount)
+      ? `↑ From ${salesCount.toLocaleString()} confirmed sale${salesCount !== 1 ? 's' : ''}`
+      : '↑ Cumulative revenue';
 
     // Low / out-of-stock badge on the Stock nav item
     if (typeof updateStockBadge === 'function') updateStockBadge(d.stockAlerts);
@@ -277,13 +298,17 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
   function animateCount(id, target, isCurrency = false) {
     const el = document.getElementById(id);
     if (!el) return;
-    const start = 0;
-    const duration = 1200;
+    // Count from what is currently shown (0 on first load) so a refresh doesn't flash back to $0
+    const start = Number(el.dataset.value) || 0;
+    el.dataset.value = String(target);
+    const token = (el._animToken = (el._animToken || 0) + 1);   // newest animation wins
+    const duration = start === target ? 0 : 1200;
     const startTime = performance.now();
 
     function update(now) {
+      if (token !== el._animToken) return;
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
+      const progress = duration ? Math.min(elapsed / duration, 1) : 1;
       const ease = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(start + (target - start) * ease);
 
@@ -465,6 +490,8 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
         : act === 'reactivated' ? `Status updated to ${newStatus} — sale restored in Daily Sales`
         : act === 'voided'      ? `Status updated to ${newStatus} — removed from Daily Sales`
         : `Status updated to ${newStatus}`, 'success');
+      // Revenue, sales, order counts and the pending badge all just changed — refresh without a reload
+      if (typeof window.refreshDashboard === 'function') window.refreshDashboard();
     } catch (err) {
       const order = _allOrders.find(o => o.id === orderId);
       if (order) selectEl.value = order.status;

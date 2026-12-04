@@ -38,6 +38,18 @@ function dateClause(fromUtc, toUtc, params, col = 's.created_at') {
   return where;
 }
 
+/**
+ * THE definition of "counts as revenue": completed (not voided) sales, optionally in a date range.
+ * Sale.stats() and Sale.revenueTotals() both build their WHERE from here, so the Daily Sales
+ * page and the main dashboard can never disagree about what a sale is worth.
+ */
+function completedClause(fromUtc, toUtc) {
+  const params = [];
+  const where  = dateClause(fromUtc, toUtc, params);
+  where.push(`s.status = 'completed'`);
+  return { clause: `WHERE ${where.join(' AND ')}`, params };
+}
+
 async function attachItems(rows) {
   if (rows.length === 0) return [];
   const ids = rows.map(r => r.id);
@@ -288,6 +300,20 @@ const Sale = {
   },
 
   /**
+   * Headline revenue for the main dashboard: completed sales only, all time by default.
+   * Same rule as stats().revenue / .transactions (shared completedClause).
+   * Online orders appear here because syncFromOrder() turns a confirmed order into a sale.
+   */
+  async revenueTotals({ fromUtc, toUtc } = {}) {
+    const { clause, params } = completedClause(fromUtc, toUtc);
+    const [[r]] = await pool.execute(
+      `SELECT COUNT(*) AS transactions, COALESCE(SUM(s.total_amount), 0) AS revenue
+       FROM sales s ${clause}`, params
+    );
+    return { transactions: Number(r.transactions), revenue: Number(r.revenue) };
+  },
+
+  /**
    * Aggregates for the selected range — completed sales only (voided excluded).
    *   paid   = sales paid at the counter
    *   credit = sales given on credit in the range (full value)
@@ -297,10 +323,7 @@ const Sale = {
    */
   async stats({ fromUtc, toUtc, tz }) {
     const offset = Number(tz) || 0;                       // validated integer
-    const params = [];
-    const where  = dateClause(fromUtc, toUtc, params);
-    where.push(`s.status = 'completed'`);
-    const clause = `WHERE ${where.join(' AND ')}`;
+    const { clause, params } = completedClause(fromUtc, toUtc);
 
     const [[totals]] = await pool.execute(
       `SELECT COUNT(*) AS transactions,

@@ -16,6 +16,11 @@ const Order = {
     return rows[0].cnt;
   },
 
+  /**
+   * @deprecated Not used for the dashboard any more. This sums every non-cancelled order
+   * (including pending ones), which disagreed with Daily Sales. Revenue now comes from
+   * Sale.revenueTotals() — completed sales only. Kept so nothing else that may call it breaks.
+   */
   async totalRevenue() {
     const [rows] = await pool.execute(`
       SELECT COALESCE(SUM(total_amount), 0) AS total
