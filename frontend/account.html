@@ -13,6 +13,8 @@
 
   <!-- Main Website CSS -->
   <link rel="stylesheet" href="style.css">
+  <!-- Homepage/footer styles (the shared footer lives here) -->
+  <link rel="stylesheet" href="home.css">
 
   <!-- Fonts -->
   <link
@@ -72,12 +74,20 @@
           Home
         </a>
 
+        <a href="index.html#featured" class="nav-link">
+          Shop
+        </a>
+
+        <a href="index.html#origins" class="nav-link">
+          Origins
+        </a>
+
         <a href="index.html#about" class="nav-link">
           About
         </a>
 
-        <a href="index.html#menu" class="nav-link">
-          Menu
+        <a href="index.html#process" class="nav-link">
+          Process
         </a>
 
         <a href="index.html#contact" class="nav-link">
@@ -262,6 +272,20 @@
     Home
   </a>
   <a
+    href="index.html#featured"
+    class="mobile-nav-link"
+  >
+    Shop
+  </a>
+
+  <a
+    href="index.html#origins"
+    class="mobile-nav-link"
+  >
+    Origins
+  </a>
+
+  <a
     href="index.html#about"
     class="mobile-nav-link"
   >
@@ -269,10 +293,10 @@
   </a>
 
   <a
-    href="index.html#menu"
+    href="index.html#process"
     class="mobile-nav-link"
   >
-    Menu
+    Process
   </a>
 
   <a
@@ -304,6 +328,9 @@
 
   
     <div id="cart-section"></div>
+
+  <!-- FOOTER -->
+  <div id="footer-section"></div>
 
 
 
@@ -366,6 +393,14 @@
       'cart-section',
       './sections/cart.html'
     );
+
+    await loadSection(
+      'footer-section',
+      './sections/footer.html'
+    );
+
+    const ftYear = document.getElementById('ftYear');
+    if (ftYear) ftYear.textContent = new Date().getFullYear();
 
 
     const script = document.createElement('script');

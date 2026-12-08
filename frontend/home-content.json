@@ -1,0 +1,19 @@
+{
+  "_help": "Edit this file to manage homepage content. Anything left empty is simply not shown, so nothing is ever invented. Add only real, verified information. See _examples for the exact format, then copy an example into the matching list below.",
+
+  "featuredProductIds": [],
+
+  "achievements": [],
+
+  "testimonials": [],
+
+  "_examples": {
+    "featuredProductIds": "[1, 2, 7]  <- product ids from your admin Products page. They appear first in 'Featured Coffees' (up to 8); empty = automatic selection.",
+    "achievements": [
+      { "value": 120, "suffix": "+", "label": "Shipments exported", "hint": "optional small text" }
+    ],
+    "testimonials": [
+      { "quote": "What the customer actually said.", "name": "Customer Name", "role": "Buyer", "company": "Company", "country": "Country", "rating": 5 }
+    ]
+  }
+}

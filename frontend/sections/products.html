@@ -1,40 +1,59 @@
 <!-- PRODUCTS -->
+<!-- #menu stays a valid link target (cart / wishlist "continue shopping"); the Shop nav item points at #featured -->
+<span id="menu" class="hp-anchor" aria-hidden="true"></span>
 <section
-  id="menu"
-  class="menu-section"
+  class="menu-section hp-catalogue"
   aria-labelledby="menuHeading"
 >
 
   <div class="container">
 
-    <h2
-      id="menuHeading"
-      class="section-title"
-    >
-      Our Products
-    </h2>
-
-    <div class="menu-slider-wrapper">
-
-      <button
-        class="slider-btn prev"
-        id="menuPrev"
+    <div class="hp-head hp-reveal">
+      <p class="section-eyebrow">The Full Catalogue</p>
+      <h2
+        id="menuHeading"
+        class="section-title"
       >
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
+        All Our <em>Coffees</em>
+      </h2>
+      <p class="hp-lead">Browse every coffee we currently offer. Filter by type, search by name or growing region, and add anything to your cart. Prices are per kilogram.</p>
+    </div>
 
-      <div
-        class="menu-slider"
-        id="menuGrid"
-      ></div>
+    <div class="cat-bar hp-reveal">
+      <div class="cat-chips" role="group" aria-label="Filter coffees by type">
+        <button type="button" class="cat-chip is-active" data-cat="all" aria-pressed="true">All <span class="cat-chip__n">0</span></button>
+        <button type="button" class="cat-chip" data-cat="green-beans" aria-pressed="false">Green Beans <span class="cat-chip__n">0</span></button>
+        <button type="button" class="cat-chip" data-cat="roasted" aria-pressed="false">Roasted <span class="cat-chip__n">0</span></button>
+        <button type="button" class="cat-chip" data-cat="specialty" aria-pressed="false">Specialty <span class="cat-chip__n">0</span></button>
+        <button type="button" class="cat-chip" data-cat="blend" aria-pressed="false">Blends <span class="cat-chip__n">0</span></button>
+      </div>
 
-      <button
-        class="slider-btn next"
-        id="menuNext"
-      >
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
+      <div class="cat-tools">
+        <label class="cat-search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span class="sr-only">Search coffees</span>
+          <input type="search" id="catSearch" placeholder="Search name or region" autocomplete="off" />
+        </label>
+        <label class="cat-sort">
+          <span class="sr-only">Sort coffees</span>
+          <select id="catSort">
+            <option value="default">Sort: Recommended</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
 
+    <p class="cat-count" id="catCount" role="status" aria-live="polite"></p>
+
+    <div class="cat-grid" id="menuGrid" aria-busy="true"></div>
+
+    <div class="cat-empty" id="catEmpty" hidden>
+      <i class="fa-solid fa-mug-hot" aria-hidden="true"></i>
+      <p>No coffees match your search.</p>
+      <button type="button" class="hp-link" id="catReset">Clear filters</button>
     </div>
 
   </div>

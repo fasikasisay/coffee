@@ -7,12 +7,19 @@
  <meta name="description" content="Misrak Coffee — Premium Ethiopian coffee export company. Green beans, roasted coffee, and worldwide shipping." />
   <title>Misrak Coffee — Premium Ethiopian Export</title>
 
+  <meta name="theme-color" content="#2C1A0E" />
+  <!-- Hero image is the largest paint: fetch it early -->
+  <link rel="preload" as="image" href="images/home/hero-1920.webp"
+        imagesrcset="images/home/hero-1000.webp 1000w, images/home/hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high" />
+
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="home.css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="home.js" defer></script>
 </head>
 <body>
 
@@ -29,8 +36,10 @@
 
      <nav class="nav-links" aria-label="Primary Navigation">
   <a href="#home" class="nav-link active">Home</a>
+  <a href="#featured" class="nav-link">Shop</a>
+  <a href="#origins" class="nav-link">Origins</a>
   <a href="#about" class="nav-link">About</a>
-  <a href="#menu" class="nav-link">Menu</a>
+  <a href="#process" class="nav-link">Process</a>
   <a href="#contact" class="nav-link">Contact</a>
 </nav> 
 
@@ -185,8 +194,10 @@
     <!-- MOBILE MENU -->
     <div id="mobileMenu" class="mobile-menu" role="navigation" aria-label="Mobile Navigation">
       <a href="#home" class="mobile-nav-link">Home</a>
+      <a href="#featured" class="mobile-nav-link">Shop</a>
+      <a href="#origins" class="mobile-nav-link">Origins</a>
       <a href="#about" class="mobile-nav-link">About</a>
-      <a href="#menu" class="mobile-nav-link">Menu</a>
+      <a href="#process" class="mobile-nav-link">Process</a>
       
       <a href="#cartOverlay" class="mobile-nav-link">Order</a>
       <a href="account.html" class="mobile-nav-link" id="mobile-nav-account">Account</a>
@@ -195,48 +206,252 @@
 
   </header>
 
-  <!-- HERO -->
-   <section id="home" class="hero" aria-labelledby="heroHeading">
-    <div class="hero-overlay" aria-hidden="true"></div>
+  <main id="main">
 
-    <div class="hero-content">
-      <!-- Inline logo for hero -->
-      <div class="hero-logo" aria-hidden="true">
-    <img src="logo2.png" alt="Misrak Coffee Logo" class="logo-image-hero">
-      </div>
+  <!-- 1 · HERO -->
+  <section id="home" class="home-hero" aria-labelledby="heroHeading">
+    <picture class="home-hero__media" aria-hidden="true">
+      <source media="(min-width: 1001px)" srcset="images/home/hero-1920.webp" />
+      <img src="images/home/hero-1920.webp" alt="" width="1000" height="667" fetchpriority="high" decoding="async" />
+    </picture>
 
-      <p class="hero-eyebrow">Ethiopia's Finest Export</p>
-      
-      
-      <p class="hero-subtitle">Dark &bull; Modern &bull; Authentic</p>
-
-      <div class="hero-cta">
-        <a href="#menu" class="btn btn--primary">
-          Explore Menu
-          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
-        <a href="#about" class="btn btn--ghost">Our Story</a>
+    <div class="home-hero__inner">
+      <div class="home-hero__copy">
+        <p class="home-hero__eyebrow">Premium Ethiopian Coffee Export</p>
+        <h1 id="heroHeading">Ethiopia&rsquo;s finest coffee, <em>delivered worldwide</em></h1>
+        <p class="home-hero__lead">
+          Single-origin green and roasted Arabica from Yirgacheffe, Sidama and Harar &mdash;
+          sourced directly from farming communities and exported from Addis Ababa.
+        </p>
+        <div class="home-hero__cta">
+          <a href="#featured" class="btn btn--primary btn--lg">
+            Shop Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </a>
+          <a href="#origins" class="btn hp-btn-outline btn--lg">Explore Origins</a>
+        </div>
       </div>
     </div>
 
-    <div class="hero-scroll" aria-hidden="true">
-      <span></span>
+    <div class="home-hero__facts">
+      <ul>
+        <li><i class="fa-solid fa-seedling" aria-hidden="true"></i><span><strong>Direct from farmers</strong>Traceable to its region</span></li>
+        <li><i class="fa-solid fa-medal" aria-hidden="true"></i><span><strong>Graded lots</strong>Grade 1 &amp; Grade 2 coffees</span></li>
+        <li><i class="fa-solid fa-earth-africa" aria-hidden="true"></i><span><strong>Worldwide shipping</strong>Export-ready packaging</span></li>
+      </ul>
     </div>
   </section>
 
-  <!-- ABOUT -->
+  <!-- 2 · FEATURED COFFEES (rendered by home.js from the live /products data) -->
+  <section id="featured" class="hp-section hp-featured" aria-labelledby="featuredTitle">
+    <div class="container">
+      <div class="hp-head hp-reveal">
+        <p class="section-eyebrow">Shop the Harvest</p>
+        <h2 id="featuredTitle" class="section-title">Featured <em>Coffees</em></h2>
+        <p class="hp-lead">A selection from our current catalogue &mdash; one coffee from each growing region, plus a ready-roasted option. Prices are per kilogram.</p>
+      </div>
+      <div id="featuredGrid" class="fc-grid" aria-busy="true">
+        <article class="fc fc--skeleton" aria-hidden="true"><div class="fc__media"></div><div class="fc__body"><span class="sk sk--w60"></span><span class="sk sk--w90"></span><span class="sk sk--w40"></span></div></article>
+        <article class="fc fc--skeleton" aria-hidden="true"><div class="fc__media"></div><div class="fc__body"><span class="sk sk--w60"></span><span class="sk sk--w90"></span><span class="sk sk--w40"></span></div></article>
+        <article class="fc fc--skeleton" aria-hidden="true"><div class="fc__media"></div><div class="fc__body"><span class="sk sk--w60"></span><span class="sk sk--w90"></span><span class="sk sk--w40"></span></div></article>
+        <article class="fc fc--skeleton" aria-hidden="true"><div class="fc__media"></div><div class="fc__body"><span class="sk sk--w60"></span><span class="sk sk--w90"></span><span class="sk sk--w40"></span></div></article>
+      </div>
+      <p class="hp-more hp-reveal"><a href="#menu" class="hp-link">Browse the full catalogue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+    </div>
+  </section>
 
-<div id="about-section"></div>
+  <!-- ALL PRODUCTS (existing slider) -->
+  <div id="products-section"></div>
 
-  <!-- PRODUCTS -->
-<div id="products-section"></div>
+  <!-- 3 · ETHIOPIAN COFFEE ORIGINS -->
+  <section id="origins" class="hp-section hp-origins" aria-labelledby="originsTitle">
+    <div class="container">
+      <div class="hp-head hp-reveal">
+        <p class="section-eyebrow">Where It Grows</p>
+        <h2 id="originsTitle" class="section-title">Ethiopian Coffee <em>Origins</em></h2>
+        <p class="hp-lead">Ethiopia is the birthplace of Arabica. Each region&rsquo;s altitude, soil and processing tradition gives its coffee a flavour you can taste.</p>
+      </div>
 
-<!-- SERVICES -->
-<div id="services-section"></div>
-  <!-- CONTACT -->
-  
-<div id="contact-section"></div>
-  
+      <div class="oc-grid">
+        <article class="oc hp-reveal" data-region="yirgacheffe">
+          <img class="oc__img" src="images/home/origin-yirgacheffe.webp" alt="Washed Yirgacheffe green coffee beans" width="1000" height="667" loading="lazy" decoding="async" />
+          <div class="oc__body">
+            <span class="oc__badge"></span>
+            <h3>Yirgacheffe</h3>
+            <p class="oc__where">Gedeo Zone, Southern Ethiopia</p>
+            <dl>
+              <div><dt>Altitude</dt><dd>Typically 1,700&ndash;2,200 m</dd></div>
+              <div><dt>Process</dt><dd>Mostly washed</dd></div>
+              <div><dt>In the cup</dt><dd>Floral, citrus, tea-like and bright</dd></div>
+            </dl>
+            <a href="#menu" class="oc__link" data-region="yirgacheffe">Shop Yirgacheffe <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <article class="oc hp-reveal" data-d="0.12" data-region="sidama">
+          <img class="oc__img" src="images/home/origin-sidama.webp" alt="Sidama green coffee beans" width="1000" height="750" loading="lazy" decoding="async" />
+          <div class="oc__body">
+            <span class="oc__badge"></span>
+            <h3>Sidama</h3>
+            <p class="oc__where">Southern Ethiopia</p>
+            <dl>
+              <div><dt>Altitude</dt><dd>Typically 1,500&ndash;2,200 m</dd></div>
+              <div><dt>Process</dt><dd>Washed and natural</dd></div>
+              <div><dt>In the cup</dt><dd>Sweet, fruity and well balanced</dd></div>
+            </dl>
+            <a href="#menu" class="oc__link" data-region="sidama">Shop Sidama <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <article class="oc hp-reveal" data-d="0.24" data-region="harar">
+          <img class="oc__img" src="images/home/origin-harar.webp" alt="Harar green coffee beans" width="700" height="700" loading="lazy" decoding="async" />
+          <div class="oc__body">
+            <span class="oc__badge"></span>
+            <h3>Harar</h3>
+            <p class="oc__where">Eastern Highlands, Ethiopia</p>
+            <dl>
+              <div><dt>Altitude</dt><dd>Typically 1,400&ndash;2,000 m</dd></div>
+              <div><dt>Process</dt><dd>Natural (sun-dried)</dd></div>
+              <div><dt>In the cup</dt><dd>Winey, bold, with berry and spice notes</dd></div>
+            </dl>
+            <a href="#menu" class="oc__link" data-region="harar">Shop Harar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </article>
+      </div>
+      <p class="hp-origins__note">Altitude ranges and tasting notes are typical for each region and vary by lot and harvest.</p>
+    </div>
+  </section>
+
+  <!-- ABOUT (existing) -->
+  <div id="about-section"></div>
+
+  <!-- 4 · OUR COFFEE PROCESS -->
+  <section id="process" class="hp-section hp-process" aria-labelledby="processTitle">
+    <div class="container">
+      <div class="hp-head hp-reveal">
+        <p class="section-eyebrow">From Farm to Port</p>
+        <h2 id="processTitle" class="section-title">Our Coffee <em>Process</em></h2>
+        <p class="hp-lead">Four careful steps take every lot from the farming communities of Ethiopia to your warehouse, roastery or doorstep.</p>
+      </div>
+
+      <ol class="hp-steps">
+        <li class="pc hp-reveal">
+          <div class="pc__top"><span class="pc__num">01</span></div>
+          <div class="pc__img"><img src="images/home/step-sourcing.webp" alt="A farmer holding a basket of ripe red coffee cherries" width="720" height="897" loading="lazy" decoding="async" style="object-position:50% 28%" /></div>
+          <h3>Sourcing</h3>
+          <p>We buy directly from farmers and coffee-producing communities, selecting ripe cherries from Ethiopia&rsquo;s best-known growing regions.</p>
+        </li>
+        <li class="pc hp-reveal" data-d="0.1">
+          <div class="pc__top"><span class="pc__num">02</span></div>
+          <div class="pc__img"><img src="images/home/step-processing.webp" alt="Coffee cherries drying on raised beds" width="800" height="535" loading="lazy" decoding="async" /></div>
+          <h3>Processing</h3>
+          <p>Cherries are washed or sun-dried on raised beds, then hulled, so each lot develops its own washed or natural character.</p>
+        </li>
+        <li class="pc hp-reveal" data-d="0.2">
+          <div class="pc__top"><span class="pc__num">03</span></div>
+          <div class="pc__img"><img src="images/home/step-grading.webp" alt="Workers hand-sorting green coffee beans" width="768" height="432" loading="lazy" decoding="async" /></div>
+          <h3>Sorting &amp; Grading</h3>
+          <p>Beans are cleaned and sorted to remove defects, then graded. Roasted coffee is also available for ready-to-brew orders.</p>
+        </li>
+        <li class="pc hp-reveal" data-d="0.3">
+          <div class="pc__top"><span class="pc__num">04</span></div>
+          <div class="pc__img"><img src="images/home/step-export.webp" alt="Sacks of Ethiopian export coffee stacked in a warehouse" width="800" height="450" loading="lazy" decoding="async" /></div>
+          <h3>Export &amp; Delivery</h3>
+          <p>Lots are packed to international shipping standards and handled end to end, from Ethiopia to your destination.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5 · WHY CHOOSE MISRAK COFFEE -->
+  <section class="hp-section hp-why" aria-labelledby="whyTitle">
+    <div class="container why">
+      <div class="why__intro hp-reveal">
+        <p class="section-eyebrow">Why Misrak Coffee</p>
+        <h2 id="whyTitle" class="section-title">A partner you can <em>trust</em> with every shipment</h2>
+        <p class="hp-lead">Whether you are a cafe, a roaster, an importer or a home brewer, we make it simple to buy genuine Ethiopian coffee.</p>
+        <figure class="why__photo">
+          <img src="images/home/why-ceremony.webp" alt="Coffee being poured from a traditional jebena during an Ethiopian coffee ceremony" width="537" height="360" loading="lazy" decoding="async" />
+          <figcaption>Buna &mdash; the Ethiopian coffee ceremony, where it all began.</figcaption>
+        </figure>
+        <a href="#contact" class="hp-link">Talk to our team <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+
+      <div class="wc-grid">
+        <div class="wc hp-reveal"><span class="wc__icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span><h3>Direct from the source</h3><p>We work directly with farmers and producing communities, so you know where each lot comes from.</p></div>
+        <div class="wc hp-reveal" data-d="0.08"><span class="wc__icon"><i class="fa-solid fa-medal" aria-hidden="true"></i></span><h3>Graded for quality</h3><p>Every coffee is labelled by region, process and grade, so you can choose with confidence.</p></div>
+        <div class="wc hp-reveal" data-d="0.16"><span class="wc__icon"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span><h3>Green or roasted</h3><p>Buy export-grade green beans, ready-roasted coffee, or specialty and blended lots.</p></div>
+        <div class="wc hp-reveal" data-d="0.24"><span class="wc__icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span><h3>Export services</h3><p>Export packaging, cleaning and sorting, private-label roasting and international shipping.</p></div>
+        <div class="wc hp-reveal" data-d="0.32"><span class="wc__icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></span><h3>Track every order</h3><p>Create an account to follow your order from confirmation to delivery and reorder in a click.</p></div>
+        <div class="wc hp-reveal" data-d="0.4"><span class="wc__icon"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span><h3>Orders of any size</h3><p>From a sample kilogram to bulk commercial supply &mdash; with clear per-kilogram pricing up front.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · STATISTICS (live from the catalogue; achievements come from home-content.json) -->
+  <section id="hpStats" class="hp-stats" aria-labelledby="statsTitle">
+    <div class="container">
+      <div class="hp-head hp-reveal">
+        <h2 id="statsTitle" class="section-title">Misrak Coffee <em>at a glance</em></h2>
+        <p class="hp-lead">Figures taken live from our current catalogue.</p>
+      </div>
+      <div id="statLive" class="stat-grid hp-reveal">
+        <div class="stat" data-stat="products"><span class="stat__num">&mdash;</span><div class="stat__label">Coffees available</div><div class="stat__hint">Ready to order today</div></div>
+        <div class="stat" data-stat="regions"><span class="stat__num">&mdash;</span><div class="stat__label">Growing regions</div><div class="stat__hint">Yirgacheffe, Sidama &amp; Harar</div></div>
+        <div class="stat" data-stat="origin"><span class="stat__num">&mdash;</span><div class="stat__label">Ethiopian origin</div><div class="stat__hint">Of our catalogue</div></div>
+        <div class="stat" data-stat="minorder"><span class="stat__num">&mdash;</span><div class="stat__label">Minimum order</div><div class="stat__hint">Start with a sample</div></div>
+      </div>
+      <div id="statAchievements" class="ach hp-reveal" hidden>
+        <p class="ach__title">Achievements</p>
+        <div class="stat-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES (existing) -->
+  <div id="services-section"></div>
+
+  <!-- 7 · TESTIMONIALS (shown only when real testimonials exist in home-content.json) -->
+  <section id="hpTestimonials" class="hp-section hp-testimonials" aria-labelledby="tmTitle" hidden>
+    <div class="container">
+      <div class="hp-head hp-reveal">
+        <p class="section-eyebrow">Kind Words</p>
+        <h2 id="tmTitle" class="section-title">What Our <em>Customers</em> Say</h2>
+      </div>
+      <div class="tm-wrap hp-reveal">
+        <div id="tmTrack" class="tm-track"></div>
+        <div class="tm-nav">
+          <button type="button" data-tm="-1" aria-label="Previous testimonial"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" data-tm="1" aria-label="Next testimonial"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · CALL TO ACTION -->
+  <section class="hp-cta" aria-labelledby="ctaTitle">
+    <div class="hp-cta__bg" aria-hidden="true"><img src="images/home/cta-bg.webp" alt="" width="1060" height="706" loading="lazy" decoding="async" /></div>
+    <div class="container hp-reveal">
+      <p class="section-eyebrow">Ready When You Are</p>
+      <h2 id="ctaTitle">Bring authentic Ethiopian coffee <em>to your business</em></h2>
+      <p class="hp-cta__lead">Order online in minutes, or tell us what you need and we&rsquo;ll put together a quote for your volume and destination.</p>
+      <div class="hp-cta__btns">
+        <a href="#featured" class="btn hp-btn-light btn--lg">Shop Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <a href="#contact" class="btn hp-btn-outline btn--lg">Send an Enquiry</a>
+      </div>
+      <ul class="hp-cta__contact">
+        <li><a href="tel:+251912345678"><i class="fa-solid fa-phone" aria-hidden="true"></i> +251 912 345 678</a></li>
+        <li><a href="mailto:info@misrakcoffee.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i> info@misrakcoffee.com</a></li>
+        <li><span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Addis Ababa, Ethiopia</span></li>
+      </ul>
+    </div>
+  </section>
+
+ 
+
+  </main>
+
+  <!-- FOOTER (shared with account.html) -->
+  <div id="footer-section"></div>
 
  <!--  CART DRAWER-->
   
@@ -275,8 +490,12 @@
       loadSection('products-section', 'sections/products.html'),
       loadSection('services-section', 'sections/services.html'),
       loadSection('contact-section', 'sections/contact.html'),
+      loadSection('footer-section', 'sections/footer.html'),
       loadSection('cart-section', 'sections/cart.html')
     ]);
+
+    const year = document.getElementById('ftYear');
+    if (year) year.textContent = new Date().getFullYear();
 
     // Load app.js only after all sections are loaded
     const script = document.createElement('script');

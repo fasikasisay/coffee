@@ -29,6 +29,8 @@ const SERVICES = [
     price: 120.00,
     desc: 'Professional export packaging with international shipping standards.',
     image: 'images/packeage.jpg',
+    icon: 'fa-box-open',
+    features: ['Export-grade bags and cartons', 'Suited to international shipping', 'Clear labelling for each lot'],
   },
   {
     serviceKey: 'svc-cleaning-sorting',
@@ -36,6 +38,8 @@ const SERVICES = [
     price: 95.00,
     desc: 'Advanced defect sorting and grading services.',
     image: 'images/coffee-beans-after-cleaning.jpg',
+    icon: 'fa-filter',
+    features: ['Defect removal and sorting', 'Grading to your specification', 'Cleaner, more consistent lots'],
   },
   {
     serviceKey: 'svc-private-label-roasting',
@@ -43,6 +47,8 @@ const SERVICES = [
     price: 180.00,
     desc: 'Custom roasting and branding solutions for cafés and coffee brands.',
     image: 'images/how-to-roast-coffee.jpg',
+    icon: 'fa-fire-flame-curved',
+    features: ['Roast profile to your taste', 'Your own brand on the pack', 'Ideal for cafés and new brands'],
   },
   {
     serviceKey: 'svc-international-export',
@@ -50,6 +56,8 @@ const SERVICES = [
     price: 250.00,
     desc: 'End-to-end export logistics and shipment handling.',
     image: 'images/Exports-1mer3rn.jpg',
+    icon: 'fa-earth-africa',
+    features: ['Shipment handling start to finish', 'Export logistics support', 'One team for the whole process'],
   },
 ];
 
@@ -850,6 +858,9 @@ async function fetchProducts() {
 
     renderProducts();
 
+    // Homepage sections (home.js) build on this same catalogue: one request, one source of truth
+    document.dispatchEvent(new CustomEvent('products:loaded', { detail: PRODUCTS }));
+
 
   } catch (error) {
 
@@ -857,6 +868,8 @@ async function fetchProducts() {
       'Product loading error:',
       error
     );
+
+    document.dispatchEvent(new CustomEvent('products:error'));
 
 
     menuGrid.innerHTML = `
@@ -912,6 +925,78 @@ function createProductHTML(product) {
 }
 
 
+/* Catalogue card used by the homepage "All Our Coffees" grid.
+   (createProductHTML above is still used by the wishlist grid.) */
+const CATALOGUE_LABELS = {
+  'green-beans': 'Green Beans',
+  roasted: 'Roasted',
+  specialty: 'Specialty',
+  blend: 'Blend',
+};
+const CATALOGUE_FALLBACK_DESC = {
+  'green-beans': 'Export-grade Ethiopian green coffee beans.',
+  roasted: 'Freshly roasted Ethiopian coffee, ready to brew.',
+  specialty: 'Specialty-grade Ethiopian coffee.',
+  blend: 'Ethiopian coffee blend for commercial supply.',
+};
+
+function createCatalogueCardHTML(product) {
+  const out = product.isAvailable === false || Number(product.stock) <= 0;
+  const low = !out && Number(product.lowStockThreshold) > 0 &&
+    Number(product.stock) <= Number(product.lowStockThreshold);
+  const process = product.process
+    ? String(product.process).charAt(0).toUpperCase() + String(product.process).slice(1)
+    : '';
+  const origin = [
+    product.region,
+    process,
+    product.grade && product.grade !== 'None' ? product.grade : null,
+  ].filter(Boolean).join(' \u00B7 ');
+  const desc = product.description || CATALOGUE_FALLBACK_DESC[product.category] || '';
+  const price = Number(product.pricePerKg || 0);
+  const search = [product.name, product.region, product.process, product.grade, product.category]
+    .filter(Boolean).join(' ').toLowerCase();
+
+  return `
+    <article class="fc cat-card hp-reveal"
+      data-cat="${escapeHTML(product.category || '')}"
+      data-price="${price}"
+      data-name="${escapeHTML(String(product.name || '').toLowerCase())}"
+      data-search="${escapeHTML(search)}">
+      <div class="fc__media">
+        <img
+          src="${escapeHTML(resolveProductImage(product))}"
+          alt="${escapeHTML(product.name)}"
+          loading="lazy"
+          decoding="async"
+        >
+        <span class="fc__tag">${escapeHTML(CATALOGUE_LABELS[product.category] || product.category || '')}</span>
+        <button type="button" class="wishlist-btn fc__wish" data-id="${product.id}"
+          aria-label="Add ${escapeHTML(product.name)} to wishlist"
+          onclick="toggleWishlist(${product.id}, this)">
+          <i class="fa-solid fa-heart"></i>
+        </button>
+      </div>
+      <div class="fc__body">
+        <div class="fc__meta">
+          <span class="fc__origin">${escapeHTML(origin)}</span>
+          ${low ? '<span class="fc__flag">Limited stock</span>' : ''}
+        </div>
+        <h3 class="fc__name">${escapeHTML(product.name)}</h3>
+        <p class="fc__desc">${escapeHTML(desc)}</p>
+        <div class="fc__foot">
+          <div class="fc__price"><strong>$${price.toFixed(2)}</strong><span>/ kg</span>
+            <small>Min. order ${escapeHTML(product.minOrderKg || 1)} kg</small></div>
+          <button type="button" class="menu-item__add fc__add" data-id="${product.id}" ${out ? 'disabled' : ''}>
+            ${out ? 'Out of stock' : 'Add To Cart'}
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+
 function renderProducts() {
 
   if (!menuGrid) return;
@@ -931,12 +1016,13 @@ function renderProducts() {
 
   menuGrid.innerHTML =
     PRODUCTS
-      .map(createProductHTML)
+      .map(createCatalogueCardHTML)
       .join('');
 
+  menuGrid.removeAttribute('aria-busy');
 
   menuGrid
-    .querySelectorAll('.product-slide img')
+    .querySelectorAll('.fc__media img')
     .forEach(withImageFallback);
 
 }
@@ -950,42 +1036,40 @@ const serviceGrid =
 
 function createServiceHTML(service) {
 
+  const feats = (service.features || [])
+    .map(f => `<li><i class="fa-solid fa-check" aria-hidden="true"></i>${escapeHTML(f)}</li>`)
+    .join('');
+
   return `
-
-    <div class="product-slide">
-
-      <img
-        src="${escapeHTML(service.image)}"
-        alt="${escapeHTML(service.name)}"
-        loading="lazy"
-      >
-
-
-      <div class="product-overlay">
-
-        <h3>
-          ${escapeHTML(service.name)}
-        </h3>
-
-
-        <p>
-          Starting at $${Number(
-            service.price
-          ).toFixed(2)}
-        </p>
-
-
-        <button
-          class="service-btn"
-          data-id="${service.serviceKey}"
+    <article class="sv-card hp-reveal">
+      <div class="sv-card__media">
+        <img
+          src="${escapeHTML(service.image)}"
+          alt="${escapeHTML(service.name)}"
+          loading="lazy"
+          decoding="async"
         >
-          Inquire
-        </button>
-
+        <span class="sv-card__icon">
+          <i class="fa-solid ${escapeHTML(service.icon || 'fa-mug-hot')}" aria-hidden="true"></i>
+        </span>
       </div>
 
-    </div>
+      <div class="sv-card__body">
+        <h3>${escapeHTML(service.name)}</h3>
+        <p class="sv-card__desc">${escapeHTML(service.desc)}</p>
+        <ul class="sv-card__list">${feats}</ul>
 
+        <div class="sv-card__foot">
+          <div class="sv-card__price">
+            <span>Starting at</span>
+            <strong>$${Number(service.price).toFixed(2)}</strong>
+          </div>
+          <button class="service-btn" data-id="${service.serviceKey}">
+            Enquire <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </article>
   `;
 }
 
@@ -1002,7 +1086,7 @@ function renderServices() {
 
 
   serviceGrid
-    .querySelectorAll('.product-slide img')
+    .querySelectorAll('.sv-card__media img')
     .forEach(withImageFallback);
 
 
@@ -2264,6 +2348,9 @@ async function initCustomerState() {
     loadWishlist();
     prefillCheckoutForm();
   }
+
+  // Tells the homepage whether a customer is signed in (used to show saved wishlist hearts)
+  document.dispatchEvent(new CustomEvent('customer:ready'));
 }
 
 function updateAccountStat(elementId, value) {
