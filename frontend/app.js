@@ -807,16 +807,18 @@ function syncCartWithCatalogue() {
 
 async function fetchProducts() {
 
-  if (!menuGrid) return;
-
+  // Pages without a product grid (e.g. account.html) still need the catalogue
+  // for Reorder / Wishlist, so we no longer bail out here.
 
   try {
 
-    menuGrid.innerHTML = `
-      <p class="empty-message">
-        Loading products...
-      </p>
-    `;
+    if (menuGrid) {
+      menuGrid.innerHTML = `
+        <p class="empty-message">
+          Loading products...
+        </p>
+      `;
+    }
 
 
     const response =
@@ -872,11 +874,13 @@ async function fetchProducts() {
     document.dispatchEvent(new CustomEvent('products:error'));
 
 
-    menuGrid.innerHTML = `
-      <p class="empty-message">
-        Failed to load products.
-      </p>
-    `;
+    if (menuGrid) {
+      menuGrid.innerHTML = `
+        <p class="empty-message">
+          Failed to load products.
+        </p>
+      `;
+    }
 
   }
 
@@ -2563,6 +2567,9 @@ function updateAuthUI() {
       mobileLogoutBtn.style.display = 'none';
     }
   }
+
+  // Lets the account dashboard (account.js) react to login / logout / profile changes
+  document.dispatchEvent(new CustomEvent('auth:changed'));
 }
 /* ============================================================
    CUSTOMER NAVBAR ACCOUNT MENU

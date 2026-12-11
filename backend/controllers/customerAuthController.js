@@ -154,3 +154,41 @@ exports.getMe = asyncHandler(async (req, res, next) => {
     data: customerData
   });
 });
+
+// @desc    Change password for the logged-in customer
+// @route   PUT /api/v1/customers/auth/password
+// @access  Private (customer)
+exports.changePassword = asyncHandler(async (req, res, next) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return next(new ErrorResponse('Please provide your current and new password', 400));
+  }
+  if (typeof newPassword !== 'string' || newPassword.length < 8) {
+    return next(new ErrorResponse('New password must be at least 8 characters', 400));
+  }
+  if (newPassword.length > 128) {
+    return next(new ErrorResponse('New password is too long', 400));
+  }
+  if (newPassword === currentPassword) {
+    return next(new ErrorResponse('New password must be different from your current password', 400));
+  }
+
+  // req.customer is loaded by protectCustomer (includes the stored hash)
+  if (!req.customer.password) {
+    return next(new ErrorResponse('This account does not have a password set up. Please contact support.', 400));
+  }
+
+  const isMatch = await bcrypt.compare(currentPassword, req.customer.password);
+  if (!isMatch) {
+    return next(new ErrorResponse('Current password is incorrect', 401));
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashed = await bcrypt.hash(newPassword, salt);
+
+  await pool.query('UPDATE customers SET password = ? WHERE id = ?', [hashed, req.customer.id]);
+
+  res.status(200).json({ success: true, message: 'Password updated' });
+});
+

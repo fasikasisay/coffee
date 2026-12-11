@@ -19,7 +19,7 @@
       <aside class="acct-auth-visual" aria-hidden="true">
 
         <div class="acct-auth-visual__badge">
-          <img src="logo2.png" alt="" class="acct-auth-visual__logo">
+          <img src="logo.svg" alt="" class="acct-auth-visual__logo">
         </div>
 
         <span class="section-eyebrow">Misrak Coffee</span>
@@ -200,417 +200,314 @@
 
 
   <!-- =====================================================
-       USER DASHBOARD
+       CUSTOMER DASHBOARD  (account.css + account.js)
   ====================================================== -->
+  <div id="dashboard-ui" class="ad" style="display:none;">
+    <div class="ad-shell">
 
-  <div
-    id="dashboard-ui"
-    class="customer-dashboard"
-    style="display:none;"
-  >
-
-    <div class="dashboard-header acct-topbar">
-
-      <div class="acct-topbar__identity">
-
-        <div class="acct-avatar">
-          <span id="acct-avatar-initial">M</span>
+      <!-- SIDEBAR / TAB BAR -->
+      <aside class="ad-side" aria-label="Account">
+        <div class="ad-me">
+          <span class="ad-avatar ad-avatar--md" data-ad-avatar aria-hidden="true">M</span>
+          <div class="ad-me__text">
+            <strong id="adSideName">My Account</strong>
+            <span id="adSideEmail"></span>
+          </div>
         </div>
 
-        <div>
-          <span class="section-eyebrow">Welcome back</span>
-          <h2 id="acct-greeting">My Account</h2>
-        </div>
-
-      </div>
-
-      <button
-        type="button"
-        onclick="handleLogout()"
-        class="btn btn--ghost"
-      >
-        <i class="fa-solid fa-right-from-bracket"></i>
-        Log Out
-      </button>
-
-    </div>
-
-
-    <div class="acct-shell">
-
-      <!-- SIDEBAR NAV -->
-      <aside class="acct-sidebar">
-
-        <nav class="acct-nav" aria-label="Account navigation">
-
-          <button type="button" class="acct-nav__item is-active" data-tab="overview">
-            <i class="fa-solid fa-gauge-high"></i>
-            <span>Overview</span>
+        <nav class="ad-nav" id="adNav" aria-label="Account sections">
+          <button type="button" class="ad-nav__item is-active" data-view="dashboard">
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span>
           </button>
-
-          <button type="button" class="acct-nav__item" data-tab="profile">
-            <i class="fa-solid fa-user-pen"></i>
-            <span>Profile &amp; Address</span>
+          <button type="button" class="ad-nav__item" data-view="orders">
+            <i class="fa-solid fa-box" aria-hidden="true"></i><span>My Orders</span>
           </button>
-
-          <button type="button" class="acct-nav__item" data-tab="orders">
-            <i class="fa-solid fa-box"></i>
-            <span>Orders</span>
+          <button type="button" class="ad-nav__item" data-view="wishlist">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i><span>Wishlist</span>
+            <b class="ad-nav__badge" id="adBadgeWishlist" hidden>0</b>
           </button>
-
-          <button type="button" class="acct-nav__item" data-tab="wishlist">
-            <i class="fa-solid fa-heart"></i>
-            <span>Wishlist</span>
+          <button type="button" class="ad-nav__item" data-view="notifications">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i><span>Notifications</span>
+            <b class="ad-nav__badge ad-nav__badge--alert" id="adBadgeNotif" hidden>0</b>
           </button>
-
-          <button type="button" class="acct-nav__item" data-tab="settings">
-            <i class="fa-solid fa-gear"></i>
-            <span>Settings</span>
+          <button type="button" class="ad-nav__item" data-view="profile">
+            <i class="fa-solid fa-user-pen" aria-hidden="true"></i><span>Profile</span>
           </button>
-
+          <button type="button" class="ad-nav__item" data-view="settings">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span>
+          </button>
+          <button type="button" class="ad-nav__item ad-nav__item--logout" id="adLogout">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>Log Out</span>
+          </button>
         </nav>
-
       </aside>
 
+      <!-- MAIN -->
+      <div class="ad-main">
 
-      <!-- CONTENT PANELS -->
-      <div class="acct-content">
-
-        <!-- OVERVIEW -->
-        <div class="acct-panel is-active" id="panel-overview" data-panel="overview">
-
-          <div class="acct-panel__head">
-            <h3>Overview</h3>
-            <p>A quick snapshot of your account activity.</p>
-          </div>
-
-          <div class="acct-stats">
-
-            <div class="acct-stat-card">
-              <div class="acct-stat-card__icon"><i class="fa-solid fa-box"></i></div>
-              <div class="acct-stat-card__body">
-                <span id="acct-stat-orders-total">0</span>
-                <label>Total Orders</label>
-              </div>
-            </div>
-
-            <div class="acct-stat-card">
-              <div class="acct-stat-card__icon"><i class="fa-solid fa-sack-dollar"></i></div>
-              <div class="acct-stat-card__body">
-                <span id="acct-stat-total-spent">$0.00</span>
-                <label>Total Spent</label>
-              </div>
-            </div>
-
-            <div class="acct-stat-card">
-              <div class="acct-stat-card__icon"><i class="fa-solid fa-heart"></i></div>
-              <div class="acct-stat-card__body">
-                <span id="acct-stat-wishlist-total">0</span>
-                <label>Wishlist Items</label>
-              </div>
-            </div>
-
-            <div class="acct-stat-card">
-              <div class="acct-stat-card__icon"><i class="fa-solid fa-calendar-check"></i></div>
-              <div class="acct-stat-card__body">
-                <span id="acct-stat-member-since">—</span>
-                <label>Member Since</label>
-              </div>
-            </div>
-
-          </div>
-
-          <div class="acct-quicklinks">
-
-            <button type="button" class="acct-quicklink" data-tab="profile">
-              <i class="fa-solid fa-user-pen"></i>
+        <!-- ========== DASHBOARD ========== -->
+        <section class="ad-view is-active" data-view="dashboard" aria-labelledby="adHello">
+          <div class="ad-hero">
+            <div class="ad-hero__id">
+              <span class="ad-avatar ad-avatar--lg" data-ad-avatar aria-hidden="true">M</span>
               <div>
-                <strong>Edit Profile &amp; Address</strong>
-                <p>Update your contact and shipping details.</p>
+                <p class="ad-eyebrow" id="adHeroDate"></p>
+                <h2 id="adHello">Welcome back</h2>
+                <p class="ad-hero__sub" id="adHeroSub">Here is what is happening with your account.</p>
               </div>
-              <i class="fa-solid fa-chevron-right acct-quicklink__arrow"></i>
-            </button>
-
-            <button type="button" class="acct-quicklink" data-tab="orders">
-              <i class="fa-solid fa-box"></i>
-              <div>
-                <strong>Track an Order</strong>
-                <p>View status and details of past orders.</p>
-              </div>
-              <i class="fa-solid fa-chevron-right acct-quicklink__arrow"></i>
-            </button>
-
-            <button type="button" class="acct-quicklink" data-tab="wishlist">
-              <i class="fa-solid fa-heart"></i>
-              <div>
-                <strong>View Wishlist</strong>
-                <p>See the products you've saved for later.</p>
-              </div>
-              <i class="fa-solid fa-chevron-right acct-quicklink__arrow"></i>
-            </button>
-
+            </div>
+            <div class="ad-hero__actions">
+              <a class="btn btn--primary" href="index.html#featured"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Shop Coffee</a>
+              <button type="button" class="btn btn--ghost" data-go="orders"><i class="fa-solid fa-box" aria-hidden="true"></i> My Orders</button>
+            </div>
           </div>
 
-        </div>
+          <div class="ad-stats" id="adStats"></div>
 
-
-        <!-- PROFILE & ADDRESS -->
-        <div class="acct-panel" id="panel-profile" data-panel="profile">
-
-          <div class="acct-panel__head">
-            <h3>Profile &amp; Address</h3>
-            <p>This information is used to prefill your checkout.</p>
-          </div>
-
-          <form
-            id="profile-form"
-            onsubmit="handleProfileUpdate(event)"
-          >
-
-            <div class="acct-form-grid">
-
-              <div class="dashboard-card acct-card">
-                <h4><i class="fa-solid fa-id-card"></i> Personal Information</h4>
-
-                <div class="form-group">
-                  <label for="prof-name">Name</label>
-                  <div class="acct-input-wrap">
-                    <i class="fa-solid fa-user"></i>
-                    <input type="text" id="prof-name">
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label for="prof-company">Company</label>
-                  <div class="acct-input-wrap">
-                    <i class="fa-solid fa-building"></i>
-                    <input type="text" id="prof-company">
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label for="prof-phone">Phone</label>
-                  <div class="acct-input-wrap">
-                    <i class="fa-solid fa-phone"></i>
-                    <input type="text" id="prof-phone">
-                  </div>
-                </div>
+          <div class="ad-grid ad-grid--dash">
+            <div class="ad-card ad-card--span">
+              <div class="ad-card__head">
+                <h3><i class="fa-solid fa-route" aria-hidden="true"></i> Latest order</h3>
+                <button type="button" class="ad-link" data-go="orders">All orders <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
               </div>
-
-              <div class="dashboard-card acct-card">
-                <h4><i class="fa-solid fa-location-dot"></i> Shipping Address</h4>
-
-                <div class="form-group">
-                  <label for="prof-street">Street</label>
-                  <div class="acct-input-wrap">
-                    <i class="fa-solid fa-road"></i>
-                    <input type="text" id="prof-street">
-                  </div>
-                </div>
-
-                <div class="acct-field-row">
-                  <div class="form-group">
-                    <label for="prof-city">City</label>
-                    <div class="acct-input-wrap">
-                      <i class="fa-solid fa-city"></i>
-                      <input type="text" id="prof-city">
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="prof-postal">Postal Code</label>
-                    <div class="acct-input-wrap">
-                      <i class="fa-solid fa-hashtag"></i>
-                      <input type="text" id="prof-postal">
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label for="prof-country">Country</label>
-                  <div class="acct-input-wrap">
-                    <i class="fa-solid fa-globe"></i>
-                    <input type="text" id="prof-country">
-                  </div>
-                </div>
-              </div>
-
+              <div id="adLatest"></div>
             </div>
 
-            <button
-              type="submit"
-              class="btn btn--primary acct-save-btn"
-            >
-              <i class="fa-solid fa-check"></i>
-              Save Changes
-            </button>
-
-          </form>
-
-        </div>
-
-
-        <!-- ORDERS -->
-        <div class="acct-panel" id="panel-orders" data-panel="orders">
-
-          <div class="acct-panel__head">
-            <h3>Order History</h3>
-            <p>Track and review your past orders.</p>
-          </div>
-
-          <div class="dashboard-card acct-card acct-card--table">
-
-            <div class="table-responsive">
-
-              <table class="orders-table">
-
-                <thead>
-                  <tr>
-                    <th>Order ID</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Total</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-
-                <tbody id="orders-list">
-                  <!-- Loaded by app.js -->
-                </tbody>
-
-              </table>
-
+            <div class="ad-card">
+              <div class="ad-card__head">
+                <h3><i class="fa-solid fa-id-card" aria-hidden="true"></i> Profile summary</h3>
+                <button type="button" class="ad-link" data-go="profile">Edit <i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+              </div>
+              <div id="adSummary"></div>
             </div>
 
+            <div class="ad-card">
+              <div class="ad-card__head">
+                <h3><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recent orders</h3>
+              </div>
+              <div id="adRecent"></div>
+            </div>
+
+            <div class="ad-card ad-card--span">
+              <div class="ad-card__head">
+                <h3><i class="fa-solid fa-bell" aria-hidden="true"></i> Latest updates</h3>
+                <button type="button" class="ad-link" data-go="notifications">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+              <div id="adDashNotifs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== ORDERS ========== -->
+        <section class="ad-view" data-view="orders" aria-labelledby="adOrdersTitle">
+          <header class="ad-head">
+            <div>
+              <h2 id="adOrdersTitle">My Orders</h2>
+              <p>Track, review and reorder your purchases.</p>
+            </div>
+          </header>
+
+          <div class="ad-card ad-filters">
+            <label class="ad-search">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <span class="ad-sr">Search orders</span>
+              <input type="search" id="adOrderSearch" placeholder="Search by order number, status or amount" autocomplete="off">
+            </label>
+            <div class="ad-filters__row">
+              <label class="ad-select"><span class="ad-sr">Date range</span>
+                <select id="adOrderRange">
+                  <option value="all">All time</option>
+                  <option value="30">Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="year">This year</option>
+                </select>
+              </label>
+              <label class="ad-select"><span class="ad-sr">Sort orders</span>
+                <select id="adOrderSort">
+                  <option value="new">Newest first</option>
+                  <option value="old">Oldest first</option>
+                  <option value="high">Highest total</option>
+                  <option value="low">Lowest total</option>
+                </select>
+              </label>
+            </div>
+            <div class="ad-chips" id="adOrderChips" role="group" aria-label="Filter by status"></div>
           </div>
 
-        </div>
+          <p class="ad-count" id="adOrderCount" role="status" aria-live="polite"></p>
+          <div class="ad-orders" id="adOrders"></div>
+        </section>
 
+        <!-- ========== WISHLIST ========== -->
+        <section class="ad-view" data-view="wishlist" aria-labelledby="adWishTitle">
+          <header class="ad-head">
+            <div>
+              <h2 id="adWishTitle">Wishlist</h2>
+              <p>Coffees you saved for later.</p>
+            </div>
+            <button type="button" class="btn btn--primary" id="adWishAll" hidden>
+              <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Add all to cart
+            </button>
+          </header>
+          <div class="ad-wish" id="adWish"></div>
+        </section>
 
-        <!-- WISHLIST -->
-        <div class="acct-panel" id="panel-wishlist" data-panel="wishlist">
-          <div id="wishlist-section-wrapper"></div>
-        </div>
+        <!-- ========== NOTIFICATIONS ========== -->
+        <section class="ad-view" data-view="notifications" aria-labelledby="adNotifTitle">
+          <header class="ad-head">
+            <div>
+              <h2 id="adNotifTitle">Notifications</h2>
+              <p>Status updates for your orders.</p>
+            </div>
+            <button type="button" class="btn btn--ghost" id="adNotifRead">
+              <i class="fa-solid fa-check-double" aria-hidden="true"></i> Mark all as read
+            </button>
+          </header>
+          <div class="ad-card ad-card--flush" id="adNotifs"></div>
+        </section>
 
+        <!-- ========== PROFILE ========== -->
+        <section class="ad-view" data-view="profile" aria-labelledby="adProfTitle">
+          <header class="ad-head">
+            <div>
+              <h2 id="adProfTitle">Profile</h2>
+              <p>Your details are used to prefill checkout.</p>
+            </div>
+          </header>
 
-        <!-- SETTINGS -->
-        <div class="acct-panel" id="panel-settings" data-panel="settings">
+          <div class="ad-grid ad-grid--profile">
+            <div class="ad-card ad-photo">
+              <span class="ad-avatar ad-avatar--xl" data-ad-avatar aria-hidden="true">M</span>
+              <h3 id="adPhotoName"></h3>
+              <p class="ad-muted" id="adPhotoEmail"></p>
+              <div class="ad-photo__btns">
+                <label class="btn btn--primary ad-file">
+                  <i class="fa-solid fa-camera" aria-hidden="true"></i> Upload photo
+                  <input type="file" id="adAvatarInput" accept="image/png,image/jpeg,image/webp">
+                </label>
+                <button type="button" class="btn btn--ghost" id="adAvatarRemove">Remove</button>
+              </div>
+              <p class="ad-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Your photo is stored in this browser only, so it will not appear on other devices.</p>
+              <div class="ad-meter" aria-label="Profile completeness">
+                <div class="ad-meter__top"><span>Profile completeness</span><strong id="adMeterPct">0%</strong></div>
+                <div class="ad-meter__bar"><span id="adMeterBar"></span></div>
+                <p class="ad-muted" id="adMeterHint"></p>
+              </div>
+            </div>
 
-          <div class="acct-panel__head">
-            <h3>Settings</h3>
-            <p>Manage account information and preferences.</p>
+            <form class="ad-card ad-form" id="adProfileForm" novalidate>
+              <h3><i class="fa-solid fa-id-card" aria-hidden="true"></i> Personal information</h3>
+              <div class="ad-fields">
+                <label class="ad-field"><span>Full name</span>
+                  <input type="text" id="adfName" maxlength="255" autocomplete="name" required></label>
+                <label class="ad-field"><span>Email <em>(cannot be changed)</em></span>
+                  <input type="email" id="adfEmail" disabled></label>
+                <label class="ad-field"><span>Phone</span>
+                  <input type="tel" id="adfPhone" maxlength="50" autocomplete="tel" placeholder="+251 …"></label>
+                <label class="ad-field"><span>Company</span>
+                  <input type="text" id="adfCompany" maxlength="255" autocomplete="organization" placeholder="Optional"></label>
+              </div>
+
+              <h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Shipping address</h3>
+              <div class="ad-fields">
+                <label class="ad-field ad-field--wide"><span>Street address</span>
+                  <input type="text" id="adfStreet" maxlength="255" autocomplete="street-address"></label>
+                <label class="ad-field"><span>City</span>
+                  <input type="text" id="adfCity" maxlength="100" autocomplete="address-level2"></label>
+                <label class="ad-field"><span>Postal code</span>
+                  <input type="text" id="adfPostal" maxlength="20" autocomplete="postal-code"></label>
+                <label class="ad-field ad-field--wide"><span>Country</span>
+                  <input type="text" id="adfCountry" maxlength="100" autocomplete="country-name"></label>
+              </div>
+
+              <p class="ad-formmsg" id="adProfileMsg" role="status" aria-live="polite"></p>
+              <div class="ad-form__actions">
+                <button type="submit" class="btn btn--primary" id="adProfileSave"><i class="fa-solid fa-check" aria-hidden="true"></i> Save changes</button>
+                <button type="button" class="btn btn--ghost" id="adProfileReset">Reset</button>
+              </div>
+            </form>
           </div>
+        </section>
 
-          <div class="acct-form-grid">
+        <!-- ========== SETTINGS ========== -->
+        <section class="ad-view" data-view="settings" aria-labelledby="adSetTitle">
+          <header class="ad-head">
+            <div>
+              <h2 id="adSetTitle">Settings</h2>
+              <p>Manage your account, security and saved details.</p>
+            </div>
+          </header>
 
-            <div class="dashboard-card acct-card">
-              <h4><i class="fa-solid fa-circle-info"></i> Account Information</h4>
-
-              <dl class="acct-info-list">
-                <div>
-                  <dt>Email</dt>
-                  <dd id="acct-settings-email">—</dd>
-                </div>
-                <div>
-                  <dt>Member Since</dt>
-                  <dd id="acct-settings-member-since">—</dd>
-                </div>
-                <div>
-                  <dt>Status</dt>
-                  <dd><span class="status-pill status-pill--delivered">Active</span></dd>
-                </div>
+          <div class="ad-grid ad-grid--settings">
+            <div class="ad-card">
+              <h3><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Account information</h3>
+              <dl class="ad-dl">
+                <div><dt>Name</dt><dd id="adsName">—</dd></div>
+                <div><dt>Email</dt><dd id="adsEmail">—</dd></div>
+                <div><dt>Member since</dt><dd id="adsSince">—</dd></div>
+                <div><dt>Status</dt><dd><span class="ad-badge ad-badge--delivered">Active</span></dd></div>
               </dl>
+              <button type="button" class="btn btn--ghost" data-go="profile"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> Edit profile</button>
             </div>
 
-            <div class="dashboard-card acct-card">
-              <h4><i class="fa-solid fa-palette"></i> Appearance</h4>
+            <form class="ad-card ad-form" id="adPassForm" novalidate>
+              <h3><i class="fa-solid fa-lock" aria-hidden="true"></i> Change password</h3>
+              <label class="ad-field"><span>Current password</span>
+                <span class="ad-pass"><input type="password" id="adpCur" autocomplete="current-password" required>
+                <button type="button" class="ad-eye" data-eye="adpCur" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></span></label>
+              <label class="ad-field"><span>New password <em>(at least 8 characters)</em></span>
+                <span class="ad-pass"><input type="password" id="adpNew" autocomplete="new-password" minlength="8" required>
+                <button type="button" class="ad-eye" data-eye="adpNew" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></span></label>
+              <label class="ad-field"><span>Confirm new password</span>
+                <span class="ad-pass"><input type="password" id="adpCon" autocomplete="new-password" required>
+                <button type="button" class="ad-eye" data-eye="adpCon" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></span></label>
+              <p class="ad-formmsg" id="adPassMsg" role="status" aria-live="polite"></p>
+              <div class="ad-form__actions">
+                <button type="submit" class="btn btn--primary" id="adPassSave"><i class="fa-solid fa-key" aria-hidden="true"></i> Update password</button>
+              </div>
+            </form>
 
-              <div class="acct-theme-row">
-                <div>
-                  <strong>Theme</strong>
-                  <p>Switch between light and dark mode.</p>
-                </div>
-                <button type="button" id="acctThemeToggle" class="acct-theme-btn" aria-label="Toggle theme">
-                  <i class="fa-solid fa-moon"></i>
-                </button>
+            <div class="ad-card ad-card--span">
+              <h3><i class="fa-solid fa-address-book" aria-hidden="true"></i> Saved contact &amp; shipping details</h3>
+              <p class="ad-muted">These details prefill your checkout form.</p>
+              <div id="adsSaved"></div>
+              <div class="ad-form__actions">
+                <button type="button" class="btn btn--primary" data-go="profile"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit details</button>
+                <button type="button" class="btn btn--ghost" id="adsClear"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Clear saved address</button>
               </div>
             </div>
 
+            <div class="ad-card">
+              <h3><i class="fa-solid fa-palette" aria-hidden="true"></i> Appearance</h3>
+              <div class="ad-row">
+                <div><strong>Theme</strong><p class="ad-muted">Switch between light and dark mode.</p></div>
+                <button type="button" class="ad-iconbtn" id="adThemeBtn" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+              </div>
+            </div>
+
+            <div class="ad-card">
+              <h3><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Session</h3>
+              <p class="ad-muted">Sign out of Misrak Coffee on this device.</p>
+              <button type="button" class="btn btn--ghost" id="adsLogout">Log out</button>
+            </div>
           </div>
+        </section>
 
+      </div>
+    </div>
+
+    <!-- ORDER DETAILS DRAWER -->
+    <div class="ad-overlay" id="adOverlay" hidden></div>
+    <aside class="ad-drawer" id="adDrawer" role="dialog" aria-modal="true" aria-labelledby="adDrawerTitle" aria-hidden="true" tabindex="-1">
+      <header class="ad-drawer__head">
+        <div>
+          <p class="ad-eyebrow">Order details</p>
+          <h3 id="adDrawerTitle">Order</h3>
         </div>
-
-      </div>
-      <!-- /.acct-content -->
-
-    </div>
-    <!-- /.acct-shell -->
-
-  </div>
-
-
-  <!-- =====================================================
-       ORDER DETAILS MODAL
-  ====================================================== -->
-
-  <div
-    id="order-modal"
-    class="modal"
-    aria-hidden="true"
-  >
-
-    <div class="modal__content order-modal-content">
-
-      <button
-        type="button"
-        class="modal__close"
-        onclick="closeOrderModal()"
-        aria-label="Close"
-      >
-        &times;
-      </button>
-
-
-      <h3 id="modal-order-id">
-        Order Details
-      </h3>
-
-
-      <div
-        class="progress-tracker"
-        id="order-progress"
-      >
-        <!-- Loaded by JS -->
-      </div>
-
-
-      <div class="order-summary">
-
-        <h4>
-          Items
-        </h4>
-
-        <ul id="modal-order-items" class="acct-order-items"></ul>
-
-        <div
-          class="order-total"
-          id="modal-order-total"
-        ></div>
-
-
-        <button
-          type="button"
-          class="btn btn--primary"
-          id="reorder-btn"
-        >
-          <i class="fa-solid fa-rotate-right"></i>
-          Reorder these items
-        </button>
-
-      </div>
-
-    </div>
-
+        <button type="button" class="ad-iconbtn" id="adDrawerClose" aria-label="Close order details"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="ad-drawer__body" id="adDrawerBody"></div>
+    </aside>
   </div>
 
 </section>

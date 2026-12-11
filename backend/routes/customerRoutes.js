@@ -1,5 +1,5 @@
 const express = require('express');
-const { register, login, logout, getMe } = require('../controllers/customerAuthController');
+const { register, login, logout, getMe, changePassword } = require('../controllers/customerAuthController');
 const { updateProfile, getMyOrders, getOrderDetails } = require('../controllers/customerProfileController');
 const { getWishlist, addToWishlist, removeFromWishlist } = require('../controllers/wishlistController');
 
@@ -12,6 +12,7 @@ router.post('/auth/register', register);
 router.post('/auth/login', login);
 router.get('/auth/logout', logout);
 router.get('/auth/me', protectCustomer, getMe);
+router.put('/auth/password', protectCustomer, changePassword);
 
 // Profile routes
 router.put('/profile', protectCustomer, updateProfile);
