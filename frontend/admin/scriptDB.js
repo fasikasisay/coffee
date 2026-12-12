@@ -368,7 +368,7 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
           <div class="status-dot dot-${s}"></div>
           <div>
             <div class="status-row-label">${capitalize(s)}</div>
-            <div class="status-bar-track" style="width:120px">
+            <div class="status-bar-track">
               <div class="status-bar-fill fill-${s}" style="width:0%" data-target="${pct}%"></div>
             </div>
           </div>
@@ -419,7 +419,7 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
       renderOrdersTable(_allOrders);
     } catch (err) {
       document.getElementById('ordersBody').innerHTML =
-        `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#E88080">${err.message}</td></tr>`;
+        `<tr><td colspan="6" class="table-msg error">${err.message}</td></tr>`;
     }
   }
 
@@ -429,7 +429,7 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
 
     if (orders.length === 0) {
       document.getElementById('ordersBody').innerHTML =
-        '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted)">No orders found.</td></tr>';
+        '<tr><td colspan="6" class="table-msg">No orders found.</td></tr>';
       return;
     }
     const STATUS_OPTIONS = ['pending','confirmed','processing','shipped','delivered','cancelled'];
@@ -447,8 +447,7 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
         <td><span class="status-badge status-${esc(o.status)}">${capitalize(esc(o.status))}</span></td>
         <td style="color:var(--text-muted);font-size:0.8rem">${date}</td>
         <td>
-          <select onchange="changeOrderStatus(${Number(o.id)},this.value,this)"
-            style="font-size:0.78rem;padding:0.3rem 0.5rem;border:1px solid var(--border);border-radius:5px;background:var(--bg-surface);color:var(--text-primary);cursor:pointer">
+          <select class="table-select" onchange="changeOrderStatus(${Number(o.id)},this.value,this)">
             ${opts}
           </select>
         </td>
@@ -513,7 +512,7 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
       renderProductsTable(_allProducts);
     } catch (err) {
       document.getElementById('productsBody').innerHTML =
-        `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#E88080">${err.message}</td></tr>`;
+        `<tr><td colspan="7" class="table-msg error">${err.message}</td></tr>`;
     }
   }
 
@@ -525,20 +524,20 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
 
     if (products.length === 0) {
       document.getElementById('productsBody').innerHTML =
-        '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted)">No products. Add one above.</td></tr>';
+        '<tr><td colspan="7" class="table-msg">No products. Add one above.</td></tr>';
       return;
     }
     document.getElementById('productsBody').innerHTML = products.map(p => `
       <tr>
-        <td style="font-weight:500;font-size:0.9rem">${esc(p.name)}</td>
-        <td><span style="background:rgba(200,146,42,0.12);color:var(--brand-gold);font-size:0.72rem;font-weight:600;padding:2px 8px;border-radius:12px">${esc(CAT_LABELS[p.category]||p.category)}</span></td>
+        <td class="cell-strong">${esc(p.name)}</td>
+        <td><span class="cat-pill">${esc(CAT_LABELS[p.category]||p.category)}</span></td>
         <td style="font-weight:600">$${Number(p.pricePerKg).toFixed(2)}</td>
         <td>${Number(p.stock).toLocaleString()} kg</td>
         <td style="color:var(--text-muted)">${esc(p.region||'—')}</td>
         <td>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem">
+          <label class="avail-toggle">
             <input type="checkbox" ${p.isAvailable?'checked':''} onchange="toggleProduct(${Number(p.id)},this.checked,this)" />
-            <span style="color:${p.isAvailable?'#6ABF8B':'var(--text-muted)'}">${p.isAvailable?'Available':'Hidden'}</span>
+            <span>${p.isAvailable?'Available':'Hidden'}</span>
           </label>
         </td>
         <td><div class="row-actions">
@@ -558,7 +557,6 @@ document.getElementById('settingsAdminRole').textContent = currentAdmin.role || 
       if (p) p.isAvailable = isAvailable;
       const span = cb.closest('label').querySelector('span');
       span.textContent = isAvailable?'Available':'Hidden';
-      span.style.color = isAvailable?'#6ABF8B':'var(--text-muted)';
       showToast(isAvailable?'Product now available':'Product hidden','success');
     } catch(err) { cb.checked = !isAvailable; showToast(err.message,'error'); }
     finally { cb.disabled = false; }
@@ -743,7 +741,7 @@ async function submitAddProduct(e) {
       renderCustomersTable(customers);
     } catch(err) {
       document.getElementById('customersBody').innerHTML =
-        `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#E88080">${err.message}</td></tr>`;
+        `<tr><td colspan="7" class="table-msg error">${err.message}</td></tr>`;
     }
   }
 
@@ -752,7 +750,7 @@ async function submitAddProduct(e) {
       `${customers.length} customer${customers.length!==1?'s':''}`;
     if (customers.length===0) {
       document.getElementById('customersBody').innerHTML =
-        '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted)">No customers yet.</td></tr>';
+        '<tr><td colspan="7" class="table-msg">No customers yet.</td></tr>';
       return;
     }
     document.getElementById('customersBody').innerHTML = customers.map(c => {
@@ -760,16 +758,16 @@ async function submitAddProduct(e) {
       const initials = c.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
       return `<tr>
         <td>
-          <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:34px;height:34px;border-radius:50%;background:rgba(200,146,42,0.15);color:var(--brand-gold);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0">${esc(initials)}</div>
-            <div style="font-weight:500;font-size:0.9rem">${esc(c.name)}</div>
+          <div class="cell-user">
+            <div class="avatar-sm">${esc(initials)}</div>
+            <div class="cell-strong">${esc(c.name)}</div>
           </div>
         </td>
         <td style="font-size:0.82rem;color:var(--text-muted)">${esc(c.email)}</td>
         <td style="font-size:0.85rem">${esc(c.company)}</td>
         <td style="font-size:0.85rem">${esc(c.country)}</td>
         <td style="font-weight:600;text-align:center">${Number(c.totalOrders)}</td>
-        <td style="font-weight:600;color:var(--brand-gold)">$${Number(c.totalSpent).toLocaleString()}</td>
+        <td class="cell-strong">$${Number(c.totalSpent).toLocaleString()}</td>
         <td style="color:var(--text-muted);font-size:0.8rem">${esc(since)}</td>
       </tr>`;
     }).join('');
@@ -1050,14 +1048,7 @@ async function loadMessages() {
     if (body) {
       body.innerHTML = `
         <tr>
-          <td
-            colspan="7"
-            style="
-              text-align:center;
-              padding:2rem;
-              color:#E88080;
-            "
-          >
+          <td colspan="7" class="table-msg error">
             ${esc(err.message)}
           </td>
         </tr>
@@ -1096,14 +1087,7 @@ function renderMessagesTable(messages) {
 
     bodyEl.innerHTML = `
       <tr>
-        <td
-          colspan="7"
-          style="
-            text-align:center;
-            padding:2rem;
-            color:var(--text-muted);
-          "
-        >
+        <td colspan="7" class="table-msg">
           No customer messages yet.
         </td>
       </tr>
@@ -1207,21 +1191,13 @@ function renderMessagesTable(messages) {
         <td>
 
           <select
+            class="table-select"
             onchange="
               changeMessageStatus(
                 ${Number(message.id)},
                 this.value,
                 this
               )
-            "
-            style="
-              font-size:0.78rem;
-              padding:0.3rem 0.5rem;
-              border:1px solid var(--border);
-              border-radius:5px;
-              background:var(--bg-surface);
-              color:var(--text-primary);
-              cursor:pointer;
             "
           >
 
@@ -1395,10 +1371,7 @@ async function loadServices() {
 
     document.getElementById('servicesBody').innerHTML = `
       <tr>
-        <td
-          colspan="7"
-          style="text-align:center;padding:2rem;color:#E88080"
-        >
+        <td colspan="7" class="table-msg error">
           ${esc(err.message)}
         </td>
       </tr>
@@ -1418,9 +1391,7 @@ function renderServicesTable(services) {
 
     bodyEl.innerHTML = `
       <tr>
-        <td
-          colspan="7"
-          style="text-align:center;padding:2rem;color:var(--text-muted)">
+        <td colspan="7" class="table-msg">
           No service requests found.
         </td>
       </tr>
@@ -1577,20 +1548,12 @@ function renderServicesTable(services) {
         <td>
 
           <select
+            class="table-select"
             onchange="changeServiceStatus(
               ${Number(service.id)},
               this.value,
               this
-            )"
-            style="
-              font-size:0.78rem;
-              padding:0.3rem 0.5rem;
-              border:1px solid var(--border);
-              border-radius:5px;
-              background:var(--bg-surface);
-              color:var(--text-primary);
-              cursor:pointer;
-            ">
+            )">
 
             ${opts}
 

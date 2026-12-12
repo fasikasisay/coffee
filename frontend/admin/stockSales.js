@@ -469,7 +469,7 @@
         <td class="cell-strong">${money(r.paidAmount)}</td>
         <td class="cell-strong">${money(r.creditAmount)}</td></tr>`).join('');
     } catch (err) {
-      ['dsPayments', 'dsTopProducts'].forEach((id) => { $(id).innerHTML = `<div class="empty-state" style="color:#E88080">${esc(err.message)}</div>`; });
+      ['dsPayments', 'dsTopProducts'].forEach((id) => { $(id).innerHTML = `<div class="empty-state error">${esc(err.message)}</div>`; });
       showToast(err.message, 'error');
     }
   }
